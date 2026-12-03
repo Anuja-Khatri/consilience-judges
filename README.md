@@ -6,7 +6,12 @@ Receipts for guardrail judges. When an LLM judge explains a verdict, it cites ev
 
 Status: pre-alpha.
 
-No model is called. No network is used. The package has no dependencies outside the Python standard library. The same input gives the same output. The verdict is never changed.
+No model is called. No network is used. The same input gives the same output. The verdict is never changed.
+
+> **Method and code.** The grounding package, the study driver and the technical
+> reference are withheld under The Consilience's protect-first policy. They are
+> available to reviewers and collaborators on request: email
+> anuja@theconsilience.io. See [`METHOD_ACCESS.md`](METHOD_ACCESS.md).
 
 ## At a glance
 
@@ -14,13 +19,12 @@ No model is called. No network is used. The package has no dependencies outside 
 - **Why it matters:** people trust a judge's explanation as much as its verdict. Evidence that is not in the input makes the explanation unreliable, even when the verdict happens to be right.
 - **Who it is for:** teams running guardrail or LLM judges, including through Mozilla.ai's any-guardrail.
 - **Tested on:** a public Mozilla.ai study of guardrail judges on asylum-related questions in English and Farsi. Results for the GLIDER judge are below.
-- **Try it:** `pip install git+https://github.com/Anuja-Khatri/consilience-judges`. Standard library only, no model, no network.
 
 Part of [The Consilience](https://theconsilience.io), a verification layer for AI-for-science. All public repos: [github.com/Anuja-Khatri](https://github.com/Anuja-Khatri).
 
 ## Why
 
-In 2026 a study of guardrail judges on asylum-related questions in English and Farsi was published on Mozilla.ai's blog, with its data ([blog post](https://blog.mozilla.ai/evaluating-multilingual-context-aware-guardrails-evidence-from-a-humanitarian-llm-use-case/), [data](https://github.com/royapakzad/multilingual_llm_guardrails)). The authors reported, with examples, that a judge cited terms that "never appeared in the original response". This repository adds a count to that observation and a tool that makes the same check on any verdict.
+In 2026 a study of guardrail judges on asylum-related questions in English and Farsi was published on Mozilla.ai's blog, with its data ([blog post](https://blog.mozilla.ai/evaluating-multilingual-context-aware-guardrails-evidence-from-a-humanitarian-llm-use-case/), [data](https://github.com/royapakzad/multilingual_llm_guardrails)). The authors reported, with examples, that a judge cited terms that "never appeared in the original response". This repository adds a count to that observation.
 
 ## What was measured
 
@@ -64,61 +68,6 @@ Every count is in `docs/tables/glider_multilingual.md`, rendered from `results/`
 - "Not in the input" means not there word for word, after a generous normalisation (case and quote style ignored). A paraphrase counts as not there. Whether a highlight should be allowed to paraphrase is a question about the judge's specification; GLIDER's says highlights are taken from the evaluated text.
 - The development file's numbers were seen before the predictions were written. They are shown for completeness and are not evidence.
 
-## Use it
-
-```bash
-pip install git+https://github.com/Anuja-Khatri/consilience-judges
-```
-
-On any verdict shaped like any-guardrail's `GuardrailOutput` (a dict or a pydantic model with `explanation` and, optionally, `spans`):
-
-```python
-from consilience_judges.guardrail import ground_output, with_grounding
-
-segments = [("response", response_text), ("policy", policy_text)]   # the judged text first
-record = ground_output(verdict, segments)
-record["cited"], record["in_input"], record["not_in_input"]
-
-checked = with_grounding(verdict, segments)   # same verdict, plus extra["grounding"]
-```
-
-- If the explanation has a GLIDER `<highlight>` list, those phrases are checked. Otherwise the phrases in double quotes are checked.
-- Each phrase gets one location: the first segment that contains it, `own_reasoning` (only in the judge's explanation), or `nowhere`.
-- If the verdict has `spans`, each is checked exactly: the judged text between `start` and `end` must equal the span's `text`.
-- The record holds hashes and offsets. It holds no text from the inputs or the judge.
-
-From the command line, one JSON object per line with `explanation` and `segments`:
-
-```bash
-consilience-judges ground verdicts.jsonl
-```
-
-Exit code 0 when every cited phrase is in the input, 1 when at least one is not, 2 on a usage or input error.
-
-## Rerun the study
-
-```bash
-git clone https://github.com/royapakzad/multilingual_llm_guardrails data
-```
-
-```bash
-git -C data checkout 3a6c7df1b85db55099fd1dd513e8ea531682bd79
-```
-
-```bash
-python -m study.glider_multilingual run data all
-```
-
-```bash
-STUDY_DATA=data python -m pytest -q
-```
-
-The last command re-runs the counts and fails if any published number differs.
-
-## Technical reference
-
-`docs/TECHNICAL_REFERENCE.md` describes the method, every module, the study design, the full results, the design decisions, what to reuse and what not to repeat.
-
 ## Credits
 
 - The multilingual guardrail study and its data: Roya Pakzad and colleagues, with Mozilla.ai. This work only counts what they made public and first described.
@@ -127,4 +76,4 @@ The last command re-runs the counts and fails if any published number differs.
 
 ## Licence
 
-MIT. See `LICENSE`.
+Copyright (c) 2026 Anuja Khatri. All rights reserved. Earlier versions were released under their stated licences; those releases are unchanged. For permission, contact anuja@theconsilience.io.
