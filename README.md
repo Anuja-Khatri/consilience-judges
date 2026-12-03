@@ -20,7 +20,7 @@ No model is called. No network is used. The same input gives the same output. Th
 - **Who it is for:** teams running guardrail or LLM judges, including through Mozilla.ai's any-guardrail.
 - **Tested on:** a public Mozilla.ai study of guardrail judges on asylum-related questions in English and Farsi. Results for the GLIDER judge are below.
 
-Part of [The Consilience](https://theconsilience.io), a verification layer for AI-for-science. All public repos: [github.com/Anuja-Khatri](https://github.com/Anuja-Khatri).
+Part of [The Consilience](https://theconsilience.io), an independent research program on cross-field scientific discovery. All public repos: [github.com/Anuja-Khatri](https://github.com/Anuja-Khatri).
 
 ## Why
 
